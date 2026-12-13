@@ -1,9 +1,8 @@
-09:07:09 | [eval_models.py] | INFO: Evaluation device: cuda
-09:07:11 | [eval_models.py] | INFO: Evaluating Naive
-09:07:42 | [eval_models.py] | INFO: Naive | Loss: 0.8340 | Pixel Accuracy: 0.7483 | mIoU: 0.2306
-09:07:42 | [eval_models.py] | INFO: Evaluating U-Net
-09:07:56 | [eval_models.py] | INFO: U-Net | Loss: 0.6744 | Pixel Accuracy: 0.7974 | mIoU: 0.3048
-09:07:56 | [eval_models.py] | INFO: Evaluating DeepLabV3+
-09:08:07 | [eval_models.py] | INFO: DeepLabV3+ | Loss: 0.5429 | Pixel Accuracy: 0.8262 | mIoU: 0.3930
-09:08:07 | [eval_models.py] | INFO: Saved overall results to evaluation_results/model_comparison.csv
-09:08:07 | [eval_models.py] | INFO: Saved per-class IoU to evaluation_results/per_class_iou.csv
+11:13:51 | [eval_models.py] | INFO: Evaluation device: cuda
+11:13:52 | [eval_models.py] | INFO: Evaluating Naive
+11:14:05 | [eval_models.py] | INFO: Naive | Loss: 0.8340 | Pixel Accuracy: 0.7483 | mIoU: 0.2306
+11:14:05 | [eval_models.py] | INFO: Evaluating U-Net
+11:14:19 | [eval_models.py] | INFO: U-Net | Loss: 0.6744 | Pixel Accuracy: 0.7974 | mIoU: 0.3048
+11:14:19 | [eval_models.py] | INFO: Evaluating DeepLabV3+
+11:14:29 | [eval_models.py] | INFO: DeepLabV3+ | Loss: 0.5429 | Pixel Accuracy: 0.8262 | mIoU: 0.3930
+11:14:30 | [eval_models.py] | INFO: Saved results to evaluation_results/model_comparison

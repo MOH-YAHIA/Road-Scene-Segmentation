@@ -1,6 +1,7 @@
 import logging
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import pandas as pd
 import torch
 import yaml
@@ -13,6 +14,38 @@ from src.models.naive_segmentation import NaiveSegmentationModel
 from src.models.u_net import UNetSegmentationModel
 from src.utils.logger import setup_logger
 from src.utils.train_utils import run_epoch
+
+
+def visualize_evaluation_results(df, output_dir):
+
+    metrics = [
+        ("Test Loss", "Test Loss"),
+        ("Pixel Accuracy", "Pixel Accuracy"),
+        ("mIoU", "Mean IoU"),
+    ]
+
+    for metric, title in metrics:
+        fig, ax = plt.subplots(figsize=(8, 5))
+
+        bars = ax.bar(df["Model"], df[metric], width=0.6)
+
+        ax.set_title(title)
+        ax.set_ylabel(metric)
+        ax.set_xlabel("Model")
+        ax.grid(axis="y", linestyle="--", alpha=0.4)
+        ax.set_axisbelow(True)
+
+        # Display each value above its bar
+        ax.bar_label(bars, fmt="%.3f", padding=4)
+
+        # Leave room above the bars for labels
+        ax.margins(y=0.15)
+
+        fig.tight_layout()
+
+        output_path = output_dir / f"{metric.lower().replace(' ', '_')}.png"
+        fig.savefig(output_path, dpi=150, bbox_inches="tight")
+        plt.close(fig)
 
 
 def load_checkpoint(model, checkpoint_path, device):
@@ -182,19 +215,18 @@ def main():
             metrics["miou"],
         )
 
-    output_results_dir = Path(output_config["results_dir"])
+    output_results_dir = Path(output_config["results_dir"]) / "model_comparison"
     output_results_dir.mkdir(parents=True, exist_ok=True)
 
     overall_df = pd.DataFrame(overall_results)
     overall_path = output_results_dir / "model_comparison.csv"
     overall_df.to_csv(overall_path, index=False)
-
+    visualize_evaluation_results(overall_df, output_results_dir)
     per_class_df = pd.DataFrame(per_class_results)
     per_class_path = output_results_dir / "per_class_iou.csv"
     per_class_df.to_csv(per_class_path, index=False)
 
-    logger.info("Saved overall results to %s", overall_path)
-    logger.info("Saved per-class IoU to %s", per_class_path)
+    logger.info("Saved results to %s", output_results_dir)
 
 
 if __name__ == "__main__":
