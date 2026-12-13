@@ -37,21 +37,26 @@ def build_models(num_classes, n_freeze_layers=0):
     }
 
 
-def calculate_per_class_iou(confusion_matrix):
-    """Calculate IoU for each class."""
-    confusion_matrix = confusion_matrix.float()
+def calculate_per_class_metrics(confusion_matrix: torch.Tensor):
+    """Calculate per-class pixel accuracy (recall) and IoU."""
+    cm = confusion_matrix.to(dtype=torch.float32)
 
-    true_positive = confusion_matrix.diag()
-    ground_truth_count = confusion_matrix.sum(dim=1)
-    predicted_count = confusion_matrix.sum(dim=0)
+    true_positive = cm.diag()
+    ground_truth_count = cm.sum(dim=1)
+    predicted_count = cm.sum(dim=0)
 
+    # Per-class pixel accuracy: fraction of true class pixels correctly predicted
+    per_class_acc = torch.full_like(ground_truth_count, float("nan"))
+    valid_acc = ground_truth_count > 0
+    per_class_acc[valid_acc] = true_positive[valid_acc] / ground_truth_count[valid_acc]
+
+    # Per-class IoU
     union = ground_truth_count + predicted_count - true_positive
-
     iou = torch.full_like(union, float("nan"))
-    valid_classes = union > 0
-    iou[valid_classes] = true_positive[valid_classes] / union[valid_classes]
+    valid_iou = union > 0
+    iou[valid_iou] = true_positive[valid_iou] / union[valid_iou]
 
-    return iou
+    return per_class_acc, iou
 
 
 def load_class_names(class_dict_path, num_classes):
@@ -160,8 +165,13 @@ def main():
             }
         )
 
-        class_ious = calculate_per_class_iou(metrics["confusion_matrix"])
+        class_accuracies, class_ious = calculate_per_class_metrics(
+            metrics["confusion_matrix"]
+        )
 
+        per_class_results[f"{model_name} Pixel Accuracy"] = (
+            class_accuracies.cpu().numpy()
+        )
         per_class_results[f"{model_name} IoU"] = class_ious.cpu().numpy()
 
         logger.info(
