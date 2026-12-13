@@ -8,7 +8,6 @@ dataset:
 # Model
 model:
   num_classes: 32 
-  n_freeze_layers: 5 # [stem, layer1, layer2, layer3, layer4]
 
 evaluation:
   batch_size: 8

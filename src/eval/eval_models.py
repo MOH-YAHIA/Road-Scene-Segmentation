@@ -28,7 +28,7 @@ def load_checkpoint(model, checkpoint_path, device):
     return model
 
 
-def build_models(num_classes, n_freeze_layers):
+def build_models(num_classes, n_freeze_layers=0):
     """Instantiate architectures with their original training settings."""
     return {
         "Naive": NaiveSegmentationModel(num_classes, n_freeze_layers),
@@ -115,7 +115,6 @@ def main():
 
     models = build_models(
         num_classes,
-        model_config["n_freeze_layers"],
     )
 
     criterion = nn.CrossEntropyLoss(ignore_index=ignore_index)
