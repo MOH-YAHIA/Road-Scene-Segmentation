@@ -14,4 +14,4 @@ dataset/
 checkpoints/
 notebooks/test.ipynb
 wandb/
-images/
+images_private/
