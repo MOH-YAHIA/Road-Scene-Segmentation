@@ -1,4 +1,5 @@
 <h1 align="center">Road Scene Semantic Segmentation</h1>
+
 This project explores how different deep learning architectures perform on road-scene semantic segmentation. It establishes a **baseline model**, investigates the benefits of skip connections through **U-Net**, and evaluates **DeepLabV3+** with atrous convolutions and multi-scale context extraction.
 
 ---
