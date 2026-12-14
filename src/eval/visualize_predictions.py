@@ -7,32 +7,7 @@ import torch
 import yaml
 
 from src.data.camvid_dataset import CamVidDataset
-from src.models.deeplab_v3_plus import DeepLabV3Plus
-
-
-def load_model(config, device):
-    model_config = config["model"]
-    checkpoint_path = config["checkpoints"]["DeepLabV3+"]
-
-    if not Path(checkpoint_path).is_file():
-        raise FileNotFoundError(checkpoint_path)
-
-    model = DeepLabV3Plus(
-        num_classes=model_config["num_classes"],
-        n_freeze_layers=0,
-    )
-
-    checkpoint = torch.load(
-        checkpoint_path,
-        map_location=device,
-        weights_only=True,
-    )
-
-    model.load_state_dict(checkpoint["model_state_dict"])
-    model.to(device)
-    model.eval()
-
-    return model
+from src.eval.eval_models import build_models, load_checkpoint
 
 
 def denormalize_image(image):
@@ -69,6 +44,7 @@ def main():
 
     dataset_config = config["dataset"]
     model_config = config["model"]
+    checkpoint_config = config["checkpoints"]
     ignore_index = dataset_config["ignore_index"]
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -86,8 +62,11 @@ def main():
     if len(palette) != model_config["num_classes"]:
         raise ValueError("The number of palette classes does not match num_classes.")
 
-    model = load_model(config, device)
-
+    models = build_models(num_classes=model_config["num_classes"])
+    trained_model = {
+        model_name: load_checkpoint(model, checkpoint_config[model_name], device)
+        for model_name, model in models.items()
+    }
     # Select five evenly spaced samples from the test dataset.
     num_images = min(5, len(dataset))
     indices = np.linspace(0, len(dataset) - 1, num=num_images, dtype=int)
@@ -95,7 +74,7 @@ def main():
     column_titles = [
         "Image",
         "Ground Truth",
-        "DeepLabV3+ Prediction",
+        "Prediction",
         "Overlay",
     ]
 
@@ -105,44 +84,45 @@ def main():
         original = denormalize_image(image)
         ground_truth = mask.numpy()
 
-        with torch.inference_mode():
-            logits = model(image.unsqueeze(0).to(device))
-            prediction = logits.argmax(dim=1)[0].cpu().numpy()
+        for model_name, model in trained_model.items():
+            with torch.inference_mode():
+                logits = model(image.unsqueeze(0).to(device))
+                prediction = logits.argmax(dim=1)[0].cpu().numpy()
 
-        ground_truth_rgb = decode_mask(ground_truth, palette, ignore_index)
-        prediction_rgb = decode_mask(prediction, palette, ignore_index)
+            ground_truth_rgb = decode_mask(ground_truth, palette, ignore_index)
+            prediction_rgb = decode_mask(prediction, palette, ignore_index)
 
-        overlay = (
-            (
-                0.5 * original.astype(np.float32)
-                + 0.5 * prediction_rgb.astype(np.float32)
+            overlay = (
+                (
+                    0.5 * original.astype(np.float32)
+                    + 0.5 * prediction_rgb.astype(np.float32)
+                )
+                .clip(0, 255)
+                .astype(np.uint8)
             )
-            .clip(0, 255)
-            .astype(np.uint8)
-        )
 
-        panels = [
-            original,
-            ground_truth_rgb,
-            prediction_rgb,
-            overlay,
-        ]
+            panels = [
+                original,
+                ground_truth_rgb,
+                prediction_rgb,
+                overlay,
+            ]
 
-        fig, axes = plt.subplots(1, 4, figsize=(20, 5))
+            fig, axes = plt.subplots(1, 4, figsize=(20, 5))
 
-        for ax, panel, title in zip(axes, panels, column_titles, strict=True):
-            ax.imshow(panel)
-            ax.set_title(title, fontsize=12)
-            ax.axis("off")
+            for ax, panel, title in zip(axes, panels, column_titles, strict=True):
+                ax.imshow(panel)
+                ax.set_title(title, fontsize=12)
+                ax.axis("off")
 
-        fig.suptitle(f"DeepLabV3+ On Test Sample {index}", fontsize=14)
-        fig.tight_layout()
+            fig.suptitle(f"{model_name} On Test Sample {index}", fontsize=14)
+            fig.tight_layout()
 
-        save_path = output_dir / f"prediction_{index:03d}.png"
-        fig.savefig(save_path, dpi=150, bbox_inches="tight")
-        plt.close(fig)
+            save_path = output_dir / f"{model_name}_prediction_{index:03d}.png"
+            fig.savefig(save_path, dpi=150, bbox_inches="tight")
+            plt.close(fig)
 
-        print(f"Saved: {save_path}")
+        print(f"Saved: {index}")
 
     print(f"All visualizations saved to: {output_dir}")
 
