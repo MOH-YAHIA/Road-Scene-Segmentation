@@ -1,5 +1,4 @@
-# Road Scene Semantic Segmentation
-
+<h1 align="center">Road Scene Semantic Segmentation</h1>
 This project explores how different deep learning architectures perform on road-scene semantic segmentation. It establishes a **baseline model**, investigates the benefits of skip connections through **U-Net**, and evaluates **DeepLabV3+** with atrous convolutions and multi-scale context extraction.
 
 ---
@@ -111,6 +110,8 @@ Compared with the baseline, U-Net explicitly restores spatial information throug
 
 <img src="images/deeplab_v3_arch.png" alt="DeepLabV3+ Architecture" width="800" />
 
+[image src](https://www.researchgate.net/publication/339754839_Semantic_Image_Segmentation_with_Deep_Convolutional_Neural_Networks_and_Quick_Shift) 
+
 DeepLabV3+ is a semantic segmentation architecture that combines **atrous convolutions, Atrous Spatial Pyramid Pooling (ASPP), and low-level feature fusion** to capture multi-scale contextual information while preserving spatial details.
 
 **Atrous convolutions**
@@ -172,7 +173,7 @@ The loss function is configured to ignore pixels assigned to the ignore index, w
 
 <table>
   <tr>
-    <td align="center"><b>Cross Entorpy Loss</b></td>
+    <td align="center"><b>Cross-Entropy Loss</b></td>
     <td align="center"><b>MIOU</b></td>
     <td align="center"><b>Pixel Accuracy</b></td>
   </tr>
@@ -191,16 +192,23 @@ The loss function is configured to ignore pixels assigned to the ignore index, w
 
 <table>
   <tr>
-    <td align="center"><b>Cross Entorpy Loss</b></td>
-    <td align="center"><b>MIOU</b></td>
+    <td align="center"><b>Cross-Entropy Loss</b></td>
     <td align="center"><b>Pixel Accuracy</b></td>
+    <td align="center"><b>MIOU</b></td>
   </tr>
   <tr>
     <td><img src="evaluation_results/model_comparison/test_loss.png" width="100%" /></td>
-    <td><img src="evaluation_results/model_comparison/miou.png" width="100%"/></td>
     <td><img src="evaluation_results/model_comparison/pixel_accuracy.png" width="100%" /></td>
+    <td><img src="evaluation_results/model_comparison/miou.png" width="100%"/></td>
   </tr>
 </table>
+
+
+| Model | Cross-Entropy Loss ↓ | Pixel Accuracy ↑ | mIoU ↑ |
+|---|---:|---:|---:|
+| Naive Encoder–Decoder | `0.834` | `0.748` | `0.231` |
+| U-Net | `0.674` | `0.797` | `0.305` |
+| DeepLabV3+ | `0.543` | `0.826` | `0.393` |
 
 The comparison considers the models under the same evaluation pipeline.
 
@@ -244,6 +252,9 @@ Road-Scene-Segmentation/
 │
 ├── evaluation_results/
 │   ├── model_comparison/
+│   │   ├── model_comparison.csv
+│   │   ├── per_class_iou.csv
+│   │   └── ...
 │   └── predictions_viualize/
 │
 ├── src/
@@ -278,7 +289,3 @@ Road-Scene-Segmentation/
 2. **Encoder-Decoder with Atrous Separable Convolution for Semantic Image Segmentation (DeepLabV3+)** — [Chen et al., 2018](https://arxiv.org/abs/1802.02611).
 
 
----
-
-
-*This project was developed to study, implement, and compare semantic segmentation architectures for road-scene understanding, with an emphasis on architectural differences, experimental evaluation, and visual analysis.*
